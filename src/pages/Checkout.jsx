@@ -26,6 +26,9 @@ const Checkout = () => {
             receiverContact: sessionStorage.getItem('order_receiverContact'),
             address: sessionStorage.getItem('order_address'),
             deliveryDate: sessionStorage.getItem('order_deliveryDate'),
+            packagingName: sessionStorage.getItem('order_packagingName'),
+            packagingCost: parseInt(sessionStorage.getItem('order_packagingCost') || 0),
+            messageCost: parseInt(sessionStorage.getItem('order_messageCost') || 0),
         });
     }, [navigate]);
 
@@ -39,7 +42,7 @@ const Checkout = () => {
     if (!orderDetails) return <div>Loading...</div>;
 
     const deliveryCost = orderDetails.deliveryDate === 'midnight' ? 100 : 0;
-    const total = orderDetails.gift.price + deliveryCost;
+    const total = orderDetails.gift.price + deliveryCost + orderDetails.packagingCost + orderDetails.messageCost;
 
     return (
         <div className="container" style={{ padding: '2rem 1rem', maxWidth: '800px' }}>
@@ -58,8 +61,21 @@ const Checkout = () => {
                     </div>
 
                     <div style={{ background: 'white', padding: '1.5rem', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-sm)' }}>
-                        <h3 style={{ marginBottom: '1rem', borderBottom: '1px solid var(--color-border)', paddingBottom: '0.5rem' }}>Secret Message</h3>
-                        <p style={{ fontStyle: 'italic', color: 'var(--color-text-light)' }}>"{orderDetails.message}"</p>
+                        <h3 style={{ marginBottom: '1rem', borderBottom: '1px solid var(--color-border)', paddingBottom: '0.5rem' }}>Message & Packaging</h3>
+
+                        {orderDetails.message ? (
+                            <>
+                                <p style={{ fontStyle: 'italic', color: 'var(--color-text-light)' }}>"{orderDetails.message}"</p>
+                                {orderDetails.messageCost > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--color-text-light)' }}>(Long message charge applied)</span>}
+                            </>
+                        ) : (
+                            <p style={{ fontStyle: 'italic', color: 'var(--color-text-light)' }}>No message added.</p>
+                        )}
+
+                        <div style={{ marginTop: '1rem', borderTop: '1px dashed var(--color-border)', paddingTop: '0.5rem' }}>
+                            <p><strong>Packing:</strong> {orderDetails.packagingName}</p>
+                        </div>
+
                         {orderDetails.clue && (
                             <p style={{ marginTop: '0.5rem', fontSize: '0.9rem' }}><strong>Clue:</strong> {orderDetails.clue}</p>
                         )}
@@ -86,10 +102,25 @@ const Checkout = () => {
                                 <span>Item Price</span>
                                 <span>₹{orderDetails.gift.price}</span>
                             </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <span>Delivery Fee</span>
-                                <span>₹{deliveryCost}</span>
-                            </div>
+                            {orderDetails.messageCost > 0 && (
+                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <span>Message Print</span>
+                                    <span>₹{orderDetails.messageCost}</span>
+                                </div>
+                            )}
+                            {orderDetails.packagingCost > 0 && (
+                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <span>Packaging ({orderDetails.packagingName})</span>
+                                    <span>₹{orderDetails.packagingCost}</span>
+                                </div>
+                            )}
+                            {deliveryCost > 0 && (
+                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <span>Midnight Delivery</span>
+                                    <span>₹{deliveryCost}</span>
+                                </div>
+                            )}
+
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', fontSize: '1.2rem', marginTop: '0.5rem', color: 'var(--color-primary-dark)' }}>
                                 <span>Total</span>
                                 <span>₹{total}</span>
